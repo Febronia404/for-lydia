@@ -82,7 +82,7 @@ async function open(secret,which){
   catch(e){ buf=new Uint8Array(await payload(true));           // stale cached payload: fetch it again
             pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12)); }
   var html=new TextDecoder().decode(pt);
-  if(MODE==="preview"){ try{ history.replaceState(null,"",location.pathname+"?k=tk7qaxj1vywh9u7huopt7tmn"); }catch(e){} }
+  if(MODE==="preview"){ try{ history.replaceState(null,"",location.pathname+"?k="); }catch(e){} }
   document.open(); document.write(html); document.close();
 }
 var _auto=false;
@@ -119,7 +119,7 @@ function tick(){
 }
 var t=null;
 function startClock(){ if(tick()){ t=setInterval(function(){ if(!tick()){clearInterval(t);t=null;} },1000); } }
-var MODE="preview";
+var MODE="open";
 var q=new URLSearchParams(location.search);
 var tok=q.get("k"), direct=q.get("c");
 payload().catch(function(){});                    // start pulling the gift now, in the background
@@ -128,7 +128,15 @@ if(MODE==="preview"){ document.getElementById("clock").style.display="none";
   document.getElementById("s").textContent="Type the code to open it."; }
 if(tok && /^[0-9a-f]{40}$/.test(tok)){ document.getElementById("tag").textContent="preview"; open(tok,2).catch(function(){ document.getElementById("err").textContent="This preview link did not work."; }); }
 else if(direct){ open(direct.trim().toUpperCase(),1).catch(function(){ alert("code failed"); }); }
-else {
+else if(MODE==="open"){
+  /* temporary "what Lydia sees" page: no countdown, no code, straight in.
+     the deck's own lock is driven by Date.now, so shift the clock past midnight
+     by a constant offset (keeps every timer's deltas intact). */
+  var _now=Date.now, _off=Math.max(0,UNLOCK+1000-_now());
+  Date.now=function(){ return _now()+_off; };
+  document.getElementById("clock").style.display="none";
+  autoOpen();
+} else {
   if(MODE!=="preview") startClock();
   var inp=document.getElementById("code");
   inp.addEventListener("input",function(){ var v=inp.value.replace(/[^A-Za-z0-9]/g,"").toUpperCase().slice(0,8);
