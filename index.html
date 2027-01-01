@@ -53,8 +53,8 @@ h1{font-family:Hand,cursive;font-size:calc(9.6*var(--u));line-height:1.05;color:
   <div class="tag" id="tag"></div>
 </div>
 <script>
-var W1="/I705+M/tBZH3oLKofGyUurPjlFQaM8QWAYVWtpsGQUWOrATRL8Vk040a4w7vTQC", W2="A/2eFtWRWPzehEG9ogujurFXRHDjc34qssgng4Je+cMHk/mykfVxtmSCdqO+9iQm", UNLOCK=1799964000000;
-var SALT1="9zq5U3kdJSDjTcr7e74VBA==", IV1="d8JAIMuhRzeDREoE", SALT2="jfpszsnHvN1V9AjurFM1ug==", IV2="+uLREJyB9GDT97lR";
+var W1="9+ycCebASp824TNeMT6ThCmLSS134GpTE8Lp9Lw1SAvsniqNcfFCkSU74zpaVREH", W2="QH9ipKH6i2FmuU+2n7h7LqnbwB7dsJCGy4giNukM0y5ulfypNl9QszOn7eMV1fGJ", UNLOCK=1799964000000;
+var SALT1="etLgH7EPVzRxWnieQD0HfA==", IV1="pNhU+zDDY3G8DByi", SALT2="g0UQgPQQquBhyVLgDOlKEQ==", IV2="0XWaARZDs7FEP8EK";
 function b64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 async function deriveKey(secret, salt){
   var enc=new TextEncoder();
@@ -65,9 +65,10 @@ async function unwrap(secret,salt,iv,wrapped){
   var k=await deriveKey(secret,salt);
   return crypto.subtle.decrypt({name:"AES-GCM",iv:iv},k,wrapped);
 }
-var PAYLOAD="data2.bin", _pay=null;
-function payload(){
-  if(!_pay) _pay=fetch(PAYLOAD,{cache:"force-cache"}).then(function(r){ if(!r.ok) throw new Error("payload"); return r.arrayBuffer(); });
+var PAYLOAD="data-e117453e.bin", _pay=null;
+function payload(reload){
+  if(reload) _pay=null;
+  if(!_pay) _pay=fetch(PAYLOAD,{cache:reload?"reload":"force-cache"}).then(function(r){ if(!r.ok) throw new Error("payload"); return r.arrayBuffer(); });
   return _pay;
 }
 async function open(secret,which){
@@ -75,7 +76,10 @@ async function open(secret,which){
   var raw=await unwrap(secret,salt,iv,w);          // the data key
   var key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
   var buf=new Uint8Array(await payload());
-  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12));
+  var pt;
+  try{ pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12)); }
+  catch(e){ buf=new Uint8Array(await payload(true));           // stale cached payload: fetch it again
+            pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},key,buf.slice(12)); }
   var html=new TextDecoder().decode(pt);
   if(MODE==="preview"){ try{ history.replaceState(null,"",location.pathname+"?k=tk7qaxj1vywh9u7huopt7tmn"); }catch(e){} }
   document.open(); document.write(html); document.close();
