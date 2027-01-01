@@ -53,8 +53,9 @@ h1{font-family:Hand,cursive;font-size:calc(9.6*var(--u));line-height:1.05;color:
   <div class="tag" id="tag"></div>
 </div>
 <script>
-var W1="9+ycCebASp824TNeMT6ThCmLSS134GpTE8Lp9Lw1SAvsniqNcfFCkSU74zpaVREH", W2="QH9ipKH6i2FmuU+2n7h7LqnbwB7dsJCGy4giNukM0y5ulfypNl9QszOn7eMV1fGJ", UNLOCK=1799964000000;
-var SALT1="etLgH7EPVzRxWnieQD0HfA==", IV1="pNhU+zDDY3G8DByi", SALT2="g0UQgPQQquBhyVLgDOlKEQ==", IV2="0XWaARZDs7FEP8EK";
+var W1="69hreFq6DkJ3aJe3KiZeaFzDiDH0u2ejDR6pIZL/B5KB0hngYw8rF0ZvMNC7xhRu", W2="Cp+EkJmRLtYpnvPB2I/LMbOtvETFZ4Wc4i3awNYWxvqLbHsYzhwrh4+97z5rlr6I", W3="kWseP2Oz0A2zVDMlfwCYgwwlwywysmSdR7hcJKhmB8NuhCvHFs3QrFwlvRs0xAT+", UNLOCK=1799964000000;
+var SALT1="yP7G0Q2x1AjXcAr3R06x1A==", IV1="a1D/QAXKBp1w1/ge", SALT2="DHGC7RfUXKF2vk2qdORoAQ==", IV2="FwwzV6t60yIDeiIT", SALT3="3UQJ/jsyBjVHoQRaZrbJ9g==", IV3="Bclp9HZgaECjNf2u";
+var OPEN="open-on-the-day-aee2d7a0238cdc94";
 function b64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 async function deriveKey(secret, salt){
   var enc=new TextEncoder();
@@ -65,14 +66,14 @@ async function unwrap(secret,salt,iv,wrapped){
   var k=await deriveKey(secret,salt);
   return crypto.subtle.decrypt({name:"AES-GCM",iv:iv},k,wrapped);
 }
-var PAYLOAD="data-e117453e.bin", _pay=null;
+var PAYLOAD="data-654caec7.bin", _pay=null;
 function payload(reload){
   if(reload) _pay=null;
   if(!_pay) _pay=fetch(PAYLOAD,{cache:reload?"reload":"force-cache"}).then(function(r){ if(!r.ok) throw new Error("payload"); return r.arrayBuffer(); });
   return _pay;
 }
 async function open(secret,which){
-  var salt=b64(which===2?SALT2:SALT1), iv=b64(which===2?IV2:IV1), w=b64(which===2?W2:W1);
+  var salt=b64(which===2?SALT2:which===3?SALT3:SALT1), iv=b64(which===2?IV2:which===3?IV3:IV1), w=b64(which===2?W2:which===3?W3:W1);
   var raw=await unwrap(secret,salt,iv,w);          // the data key
   var key=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
   var buf=new Uint8Array(await payload());
@@ -84,6 +85,22 @@ async function open(secret,which){
   if(MODE==="preview"){ try{ history.replaceState(null,"",location.pathname+"?k=tk7qaxj1vywh9u7huopt7tmn"); }catch(e){} }
   document.open(); document.write(html); document.close();
 }
+var _auto=false;
+function autoOpen(){
+  if(_auto) return; _auto=true;
+  try{ if(!window.__giftSong){ var au=new Audio("hb-ar.mp3"); au.loop=true; au.volume=0.45; au.preload="auto";
+    window.__giftSong=au; var pr=au.play(); if(pr&&pr.catch) pr.catch(function(){}); } }catch(e){}
+  var card=document.getElementById("card");
+  document.getElementById("h").textContent="Happy Birthday";
+  document.getElementById("s").textContent="Opening your gift...";
+  document.getElementById("ch").textContent="Enter the code";
+  card.classList.add("on","busy");
+  open(OPEN,3).catch(function(){
+    _auto=false; card.classList.remove("busy");
+    document.getElementById("s").textContent="Type the code to open it.";
+    document.getElementById("err").textContent="Could not open. Type the code.";
+  });
+}
 function fmt(n){return (n<10?"0":"")+n}
 function tick(){
   var ms=UNLOCK-Date.now();
@@ -92,6 +109,7 @@ function tick(){
     document.getElementById("h").textContent="Happy Birthday";
     document.getElementById("s").textContent="Type the code to open it.";
     document.getElementById("ch").textContent="Enter the code";
+    if(MODE!=="preview") autoOpen();          // bare link: no code, it just opens
     return false; }
   var d=Math.floor(ms/864e5), h=Math.floor(ms%864e5/36e5), m=Math.floor(ms%36e5/6e4), s=Math.floor(ms%6e4/1e3);
   var c=document.getElementById("clock");
